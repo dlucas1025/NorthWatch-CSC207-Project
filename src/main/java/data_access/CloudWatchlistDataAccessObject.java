@@ -42,6 +42,9 @@ import use_case.sign_in.UserAccountDataAccessInterface;
 public class CloudWatchlistDataAccessObject implements WatchlistDataAccessInterface,
         UserAccountDataAccessInterface {
 
+    /** This term's course user-data server, used when config.properties does not name one. */
+    public static final String DEFAULT_BASE_URL = "https://csc207-20269-vm.teach.cs.toronto.edu";
+
     /** Key inside the user's info object that holds the watchlist. */
     public static final String WATCHLIST_KEY = "northwatchWatchlist";
 

@@ -71,6 +71,9 @@ public class SignInDialog extends JDialog implements PropertyChangeListener {
         });
 
         usernameField.setText(defaultUsername == null ? "" : defaultUsername);
+        // Never let the layout shrink the boxes to nothing when a long message needs room.
+        usernameField.setMinimumSize(usernameField.getPreferredSize());
+        passwordField.setMinimumSize(passwordField.getPreferredSize());
 
         final JPanel fields = new JPanel(new GridBagLayout());
         final GridBagConstraints c = new GridBagConstraints();
@@ -184,7 +187,15 @@ public class SignInDialog extends JDialog implements PropertyChangeListener {
                 return;
             }
             messageLabel.setText(state.getError().isEmpty() ? " " : "<html>" + escape(state.getError()) + "</html>");
+            growToFit();
         });
+    }
+
+    /** Makes the window taller (never narrower) when a message wraps onto more lines. */
+    private void growToFit() {
+        final int width = getWidth();
+        pack();
+        setSize(Math.max(width, getWidth()), getHeight());
     }
 
     private static String escape(String text) {

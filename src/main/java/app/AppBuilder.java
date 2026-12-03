@@ -111,7 +111,8 @@ public class AppBuilder {
      */
     public AppBuilder addWatchlistUseCase() {
         final CloudWatchlistDataAccessObject cloud =
-                new CloudWatchlistDataAccessObject(ApiConfig.get("userdata.base.url").orElse(""));
+                new CloudWatchlistDataAccessObject(ApiConfig.get("userdata.base.url")
+                        .orElse(CloudWatchlistDataAccessObject.DEFAULT_BASE_URL));
 
         signInViewModel.setState(new SignInState());
         final SignInInteractor signIn = new SignInInteractor(cloud,
