@@ -54,8 +54,7 @@ public class FallbackWatchlistDataAccessObject implements WatchlistDataAccessInt
             final Watchlist remote = primary.load(owner);
             refreshBackup(remote);
             return remote;
-        }
-        catch (DataUnavailableException ex) {
+        } catch (DataUnavailableException ex) {
             return backup.load(owner);
         }
     }
@@ -85,8 +84,7 @@ public class FallbackWatchlistDataAccessObject implements WatchlistDataAccessInt
     private void refreshBackup(Watchlist remote) {
         try {
             backup.save(remote);
-        }
-        catch (DataUnavailableException ex) {
+        } catch (DataUnavailableException ex) {
             // Ignored on purpose; the next successful save will rewrite the local copy.
         }
     }
@@ -95,8 +93,7 @@ public class FallbackWatchlistDataAccessObject implements WatchlistDataAccessInt
         try {
             primary.save(watchlist);
             unsynced.remove(watchlist.getOwner());
-        }
-        catch (DataUnavailableException ex) {
+        } catch (DataUnavailableException ex) {
             unsynced.add(watchlist.getOwner());
         }
     }

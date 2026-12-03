@@ -235,8 +235,7 @@ class CloudWatchlistDataAccessObjectTest {
         private void user(HttpExchange exchange) throws IOException {
             if ("POST".equals(exchange.getRequestMethod())) {
                 createUser(exchange);
-            }
-            else {
+            } else {
                 getUser(exchange);
             }
         }

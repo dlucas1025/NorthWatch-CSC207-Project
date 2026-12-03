@@ -47,8 +47,7 @@ public class FileWatchlistDataAccessObject implements WatchlistDataAccessInterfa
                 return new Watchlist(owner);
             }
             return WatchlistJsonMapper.fromJson(owner, watchlists.getJSONArray(owner));
-        }
-        catch (JSONException | IllegalArgumentException ex) {
+        } catch (JSONException | IllegalArgumentException ex) {
             throw new DataUnavailableException("The saved watchlist in " + file + " is damaged", ex);
         }
     }
@@ -63,8 +62,7 @@ public class FileWatchlistDataAccessObject implements WatchlistDataAccessInterfa
             final Path temp = Files.createTempFile(folder, "watchlist", ".tmp");
             Files.writeString(temp, root.toString(INDENT), StandardCharsets.UTF_8);
             Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
-        }
-        catch (IOException ex) {
+        } catch (IOException ex) {
             throw new DataUnavailableException("Cannot write " + file, ex);
         }
     }
@@ -84,11 +82,9 @@ public class FileWatchlistDataAccessObject implements WatchlistDataAccessInterfa
                 root.put(WATCHLISTS, new JSONObject());
             }
             return root;
-        }
-        catch (IOException ex) {
+        } catch (IOException ex) {
             throw new DataUnavailableException("Cannot read " + file, ex);
-        }
-        catch (JSONException ex) {
+        } catch (JSONException ex) {
             throw new DataUnavailableException("The saved watchlist in " + file + " is damaged", ex);
         }
     }
