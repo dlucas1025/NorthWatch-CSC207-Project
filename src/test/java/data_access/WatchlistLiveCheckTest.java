@@ -24,10 +24,9 @@ import entity.Watchlist;
 @EnabledIfEnvironmentVariable(named = "NORTHWATCH_LIVE", matches = "true")
 class WatchlistLiveCheckTest {
 
-    private static final String DEFAULT_USER_DATA_URL = "https://csc207-20269-vm.teach.cs.toronto.edu";
-
     private static CloudWatchlistDataAccessObject cloud() {
-        return new CloudWatchlistDataAccessObject(ApiConfig.get("userdata.base.url").orElse(DEFAULT_USER_DATA_URL));
+        return new CloudWatchlistDataAccessObject(ApiConfig.get("userdata.base.url")
+                .orElse(CloudWatchlistDataAccessObject.DEFAULT_BASE_URL));
     }
 
     @Test
