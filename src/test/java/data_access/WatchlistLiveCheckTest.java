@@ -49,7 +49,9 @@ class WatchlistLiveCheckTest {
         assumeTrue(user != null && password != null, "set NORTHWATCH_LIVE_USER and NORTHWATCH_LIVE_PASSWORD");
 
         final CloudWatchlistDataAccessObject cloud = cloud();
-        assertTrue(cloud.passwordMatches(user, password));
+        assertTrue(cloud.exists(user), "no account named " + user
+                + " on the server; create it with the sign-in window first");
+        assertTrue(cloud.passwordMatches(user, password), "the account exists but the password does not match");
         cloud.setCurrentUser(user, password);
         final Watchlist current = cloud.load(user);
         cloud.save(current);
