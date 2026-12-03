@@ -55,8 +55,13 @@ public class SignInInteractor implements SignInInputBoundary {
     }
 
     private void signIn(String username, String password) {
+        if (!accounts.exists(username)) {
+            presenter.prepareFailView("No account named \"" + username + "\". Usernames are case-sensitive; "
+                    + "click Create account to make one.");
+            return;
+        }
         if (!accounts.passwordMatches(username, password)) {
-            presenter.prepareFailView("Wrong username or password.");
+            presenter.prepareFailView("Wrong password for \"" + username + "\".");
             return;
         }
         accounts.setCurrentUser(username, password);

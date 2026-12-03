@@ -41,14 +41,22 @@ class SignInInteractorTest {
         accounts.passwords.put("shreyas", "pw");
         run("shreyas", "nope", SignInInputData.Action.SIGN_IN);
         assertNull(presenter.success);
-        assertEquals("Wrong username or password.", presenter.error);
+        assertEquals("Wrong password for \"shreyas\".", presenter.error);
         assertNull(accounts.currentUser);
     }
 
     @Test
-    void unknownUserIsRejectedTheSameWay() {
+    void unknownUserIsToldToCreateAnAccount() {
         run("ghost", "pw", SignInInputData.Action.SIGN_IN);
-        assertEquals("Wrong username or password.", presenter.error);
+        assertTrue(presenter.error.startsWith("No account named \"ghost\""));
+        assertTrue(presenter.error.contains("Create account"));
+    }
+
+    @Test
+    void usernamesAreCaseSensitive() {
+        accounts.passwords.put("ShreyasShastry1479", "pw");
+        run("shreyasshastry1479", "pw", SignInInputData.Action.SIGN_IN);
+        assertTrue(presenter.error.startsWith("No account named"));
     }
 
     @Test
