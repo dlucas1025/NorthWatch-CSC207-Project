@@ -84,9 +84,11 @@ public class GeocodingDataAccessObject implements PlaceSearchDataAccessInterface
                 throw new DataUnavailableException("place search returned HTTP " + response.statusCode());
             }
             return parse(response.body());
-        } catch (IOException ex) {
+        }
+        catch (IOException ex) {
             throw new DataUnavailableException("cannot reach the place search service", ex);
-        } catch (InterruptedException ex) {
+        }
+        catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new DataUnavailableException("place search was interrupted", ex);
         }
@@ -122,7 +124,8 @@ public class GeocodingDataAccessObject implements PlaceSearchDataAccessInterface
                         item.getDouble("longitude")));
             }
             return places;
-        } catch (JSONException | IllegalArgumentException ex) {
+        }
+        catch (JSONException | IllegalArgumentException ex) {
             throw new DataUnavailableException("place search sent an unexpected response", ex);
         }
     }

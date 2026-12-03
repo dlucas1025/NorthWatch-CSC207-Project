@@ -86,7 +86,8 @@ class GeocodingDataAccessObjectTest {
             assertEquals(2, places.size());
             assertTrue(seenQuery.get().contains("countryCode=CA"));
             assertTrue(seenQuery.get().contains("name=St.+Andrews+%26+Peguis"));
-        } finally {
+        }
+        finally {
             server.stop(0);
         }
     }
@@ -97,7 +98,8 @@ class GeocodingDataAccessObjectTest {
         try {
             final GeocodingDataAccessObject search = searchVia(server);
             assertThrows(DataUnavailableException.class, () -> search.searchPlaces("Peguis"));
-        } finally {
+        }
+        finally {
             server.stop(0);
         }
     }

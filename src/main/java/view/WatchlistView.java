@@ -50,7 +50,6 @@ public class WatchlistView extends JPanel implements PropertyChangeListener {
     private final JButton renameButton = new JButton("Rename");
     private final JButton removeButton = new JButton("Remove");
     private final JLabel messageLabel = new JLabel(" ");
-    private final JLabel accountLabel = new JLabel(" ");
     private SaveCommunityController controller;
 
     /**
@@ -88,10 +87,7 @@ public class WatchlistView extends JPanel implements PropertyChangeListener {
         lists.add(results);
         lists.add(saved);
 
-        final JPanel top = new JPanel(new BorderLayout());
-        top.add(searchRow, BorderLayout.CENTER);
-        top.add(accountLabel, BorderLayout.EAST);
-        add(top, BorderLayout.NORTH);
+        add(searchRow, BorderLayout.NORTH);
         add(lists, BorderLayout.CENTER);
         add(messageLabel, BorderLayout.SOUTH);
 
@@ -108,17 +104,6 @@ public class WatchlistView extends JPanel implements PropertyChangeListener {
         });
         renameButton.addActionListener(event -> renameSelected());
         removeButton.addActionListener(event -> removeSelected());
-
-        // Names let the end-to-end test find components without a window.
-        searchField.setName("searchField");
-        searchButton.setName("searchButton");
-        resultsList.setName("resultsList");
-        saveButton.setName("saveButton");
-        watchlistList.setName("watchlistList");
-        renameButton.setName("renameButton");
-        removeButton.setName("removeButton");
-        messageLabel.setName("messageLabel");
-        accountLabel.setName("accountLabel");
 
         viewModel.addPropertyChangeListener(this);
     }
@@ -223,7 +208,6 @@ public class WatchlistView extends JPanel implements PropertyChangeListener {
             state.getWatchlistLabels().forEach(watchlistModel::addElement);
             final String text = state.getError().isEmpty() ? state.getMessage() : state.getError();
             messageLabel.setText(text.isEmpty() ? " " : text);
-            accountLabel.setText(state.getAccount().isEmpty() ? " " : state.getAccount());
         });
     }
 }
