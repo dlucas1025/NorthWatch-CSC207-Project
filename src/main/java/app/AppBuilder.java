@@ -7,6 +7,7 @@ import java.util.Map;
 
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
+import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 
 import data_access.ApiConfig;
@@ -21,6 +22,7 @@ import data_access.FloodWeatherDataAccessObject;
 import data_access.GeocodingDataAccessObject;
 import data_access.GibsImageryDataAccessObject;
 import data_access.HydrologyDataAccessObject;
+import data_access.WatchlistCommunityProvider;
 import data_access.WindDataAccessObject;
 import entity.Community;
 import entity.Hazard;
@@ -41,15 +43,21 @@ import interface_adapter.nearby_fires.NearbyFiresState;
 import interface_adapter.save_community.SaveCommunityController;
 import interface_adapter.save_community.SaveCommunityPresenter;
 import interface_adapter.save_community.SaveCommunityState;
+import interface_adapter.sign_in.SignInController;
+import interface_adapter.sign_in.SignInPresenter;
+import interface_adapter.sign_in.SignInState;
 import use_case.compare_imagery.CompareImageryInteractor;
 import use_case.flood_risk.FloodRiskInteractor;
 import use_case.nearby_fires.NearbyFiresInteractor;
 import use_case.save_community.SaveCommunityInteractor;
 import use_case.save_community.WatchlistDataAccessInterface;
 import use_case.shared.CommunityProvider;
+import use_case.shared.DataUnavailableException;
+import use_case.sign_in.SignInInteractor;
 import view.FireMapView;
 import view.FloodRiskView;
 import view.ImageCompareView;
+import view.SignInDialog;
 import view.WatchlistView;
 
 /**
@@ -65,23 +73,28 @@ public class AppBuilder {
     private static final int WIDTH = 1100;
     private static final int HEIGHT = 750;
     private static final Path DATA_FOLDER = Path.of(System.getProperty("user.home"), ".northwatch");
-    /** The signed-in user. TODO Shreyas: replace with real sign-in. */
-    private static final String USER = "demo-user";
 
     private final JTabbedPane tabs = new JTabbedPane();
+    /** What the drop-downs in stories 2-4 show now, so they are only refreshed on a real change. */
+    private List<String> shownCommunityIds = List.of();
 
     /**
-     * Where stories 2-4 get communities from. Once Shreyas's watchlist works, switch this to
-     * {@code new WatchlistCommunityProvider(watchlistStore, USER)} (Dependency Inversion: one line).
+     * Where stories 2-4 get communities from: the signed-in user's watchlist, set in
+     * {@link #addWatchlistUseCase()}. The other stories only see the {@link CommunityProvider}
+     * interface, so switching from the demo communities was one line (Dependency Inversion).
+     * The demo communities are used only if the watchlist story is not added.
      */
-    private final CommunityProvider communityProvider = new DemoCommunityProvider();
+    private CommunityProvider communityProvider = new DemoCommunityProvider();
 
     // ------------------------------------------------------------------
     // Story 1: Watchlist (Shreyas)
     // ------------------------------------------------------------------
 
     private final ViewModel<SaveCommunityState> watchlistViewModel = new ViewModel<>("watchlist");
+    private final ViewModel<SignInState> signInViewModel = new ViewModel<>("sign in");
     private WatchlistView watchlistView;
+    /** The watchlist's owner, chosen on the sign-in screen in {@link #addWatchlistUseCase()}. */
+    private String signedInUser;
 
     /**
      * Adds the watchlist tab.
@@ -96,18 +109,35 @@ public class AppBuilder {
     }
 
     /**
-     * Wires the save-community use case.
+     * Shows the sign-in window, then wires the save-community use case for the signed-in user.
+     *
+     * <p>The cloud store is one object behind two interfaces: the sign-in use case sees it as
+     * accounts, the watchlist use case as a watchlist store (Interface Segregation).</p>
      *
      * @return this builder
      */
     public AppBuilder addWatchlistUseCase() {
+        final CloudWatchlistDataAccessObject cloud =
+                new CloudWatchlistDataAccessObject(ApiConfig.get("userdata.base.url")
+                        .orElse(CloudWatchlistDataAccessObject.DEFAULT_BASE_URL));
+
+        signInViewModel.setState(new SignInState());
+        final SignInInteractor signIn = new SignInInteractor(cloud,
+                new SignInPresenter(signInViewModel, watchlistViewModel));
+        signedInUser = new SignInDialog(signInViewModel, new SignInController(signIn),
+                ApiConfig.get("userdata.username").orElse("")).showAndWait();
+
         final WatchlistDataAccessInterface watchlistStore = new FallbackWatchlistDataAccessObject(
-                new CloudWatchlistDataAccessObject(ApiConfig.get("userdata.base.url").orElse("")),
-                new FileWatchlistDataAccessObject(DATA_FOLDER.resolve("watchlist.json")));
+                cloud, new FileWatchlistDataAccessObject(DATA_FOLDER.resolve("watchlist.json")));
         final SaveCommunityInteractor interactor = new SaveCommunityInteractor(
                 new GeocodingDataAccessObject(), watchlistStore, new SaveCommunityPresenter(watchlistViewModel));
-        final SaveCommunityController controller = new SaveCommunityController(interactor, USER);
+        final SaveCommunityController controller = new SaveCommunityController(interactor, signedInUser);
         watchlistView.setController(controller);
+
+        // Integration: stories 2-4 now read the signed-in user's watchlist, and their drop-downs
+        // follow it when communities are saved, removed or renamed.
+        communityProvider = new WatchlistCommunityProvider(watchlistStore, signedInUser);
+        watchlistViewModel.addPropertyChangeListener(event -> refreshCommunityChoices());
         controller.load();
         return this;
     }
@@ -232,11 +262,40 @@ public class AppBuilder {
 
     /**
      * Community ids for the drop-downs in stories 2-4.
-     * TODO integration: refresh the drop-downs when the watchlist changes.
      *
-     * @return the ids, in display order
+     * @return the ids, in display order; empty if the communities cannot be read
      */
     private List<String> communityIds() {
-        return communityProvider.getCommunities().stream().map(Community::id).toList();
+        try {
+            shownCommunityIds = communityProvider.getCommunities().stream().map(Community::id).toList();
+        } catch (DataUnavailableException ex) {
+            // Never stop the app from opening; the watchlist tab shows the error itself.
+            shownCommunityIds = List.of();
+        }
+        return shownCommunityIds;
+    }
+
+    /**
+     * Updates the drop-downs in stories 2-4 after the saved watchlist changes. Searches also
+     * update the watchlist view model, so nothing happens unless the saved list is different.
+     */
+    private void refreshCommunityChoices() {
+        final List<String> ids = watchlistViewModel.getState().getWatchlist().stream()
+                .map(Community::id).toList();
+        if (ids.equals(shownCommunityIds)) {
+            return;
+        }
+        shownCommunityIds = ids;
+        SwingUtilities.invokeLater(() -> {
+            if (floodRiskView != null) {
+                floodRiskView.setCommunityChoices(ids);
+            }
+            if (fireMapView != null) {
+                fireMapView.setCommunityChoices(ids);
+            }
+            if (imageCompareView != null) {
+                imageCompareView.setCommunityChoices(ids);
+            }
+        });
     }
 }
