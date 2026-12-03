@@ -1,0 +1,85 @@
+@startuml story1-watchlist
+' Story 1 (Shreyas): sign in, then search for a community and save it to the watchlist.
+' Solid arrows are calls; dashed arrows are returns. Layers from left (outer) to right (inner),
+' with data access on the far right because it implements interfaces declared in use_case.
+
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+autonumber
+
+actor User
+box "view" #F5F5F5
+  participant SignInDialog
+  participant WatchlistView
+end box
+box "interface_adapter" #EEF4FB
+  participant SignInController
+  participant SignInPresenter
+  participant SaveCommunityController
+  participant SaveCommunityPresenter
+  participant "ViewModel<State>" as VM
+end box
+box "use_case" #FDF3E7
+  participant SignInInteractor
+  participant SaveCommunityInteractor
+end box
+box "data_access" #EFF7EE
+  participant CloudWatchlistDataAccessObject as Cloud
+  participant FallbackWatchlistDataAccessObject as Fallback
+  participant FileWatchlistDataAccessObject as File
+  participant GeocodingDataAccessObject as Geo
+end box
+
+== Sign in (before the window opens) ==
+User -> SignInDialog : type name + password, click Sign in
+SignInDialog -> SignInController : signIn(name, password)\n(in a SwingWorker)
+SignInController -> SignInInteractor : execute(SignInInputData)
+SignInInteractor -> Cloud : passwordMatches(name, password)\n<<UserAccountDataAccessInterface>>
+Cloud --> SignInInteractor : true
+SignInInteractor -> Cloud : setCurrentUser(name, password)
+SignInInteractor -> SignInPresenter : prepareSuccessView(name, online)
+SignInPresenter -> VM : account line on watchlist state;\nsignedInUser on sign-in state
+VM --> SignInDialog : property change: close
+note right of SignInInteractor
+  Server down -> "Cannot reach the sign-in server...".
+  Continue offline -> setCurrentUser(name, "") and
+  the watchlist stays on this computer.
+end note
+
+== Search ==
+User -> WatchlistView : type "Peguis", click Search
+WatchlistView -> SaveCommunityController : search("Peguis")
+SaveCommunityController -> SaveCommunityInteractor : search(SaveCommunityInputData)
+SaveCommunityInteractor -> Geo : searchPlaces("Peguis")\n<<PlaceSearchDataAccessInterface>>
+Geo --> SaveCommunityInteractor : List<Community>
+SaveCommunityInteractor -> SaveCommunityPresenter : prepareSearchResults(output)
+SaveCommunityPresenter -> VM : labels "Peguis, MB  (50.08°N, 96.95°W)"
+VM --> WatchlistView : property change: redraw results
+
+== Save ==
+User -> WatchlistView : pick a result, click Save
+WatchlistView -> SaveCommunityController : save(place)
+SaveCommunityController -> SaveCommunityInteractor : save(SaveCommunityInputData)
+SaveCommunityInteractor -> Fallback : load(owner)\n<<WatchlistDataAccessInterface>>
+Fallback -> Cloud : load(owner)
+alt cloud reachable
+  Cloud --> Fallback : watchlist
+  Fallback -> File : save(watchlist)  (refresh local copy)
+else no internet
+  Cloud --> Fallback : DataUnavailableException
+  Fallback -> File : load(owner)
+end
+Fallback --> SaveCommunityInteractor : Watchlist
+SaveCommunityInteractor -> SaveCommunityInteractor : watchlist.add(place)\n(entity rejects duplicates)
+SaveCommunityInteractor -> Fallback : save(watchlist)
+Fallback -> File : save(watchlist)  (always first)
+Fallback -> Cloud : save(watchlist)
+note right of Fallback
+  Decorator: if the cloud fails, the owner is
+  remembered as unsynced and the next load or
+  save pushes the local copy.
+end note
+SaveCommunityInteractor -> SaveCommunityPresenter : prepareWatchlistView(output)
+SaveCommunityPresenter -> VM : watchlist labels, "Saved Peguis."
+VM --> WatchlistView : property change: redraw watchlist
+@enduml
