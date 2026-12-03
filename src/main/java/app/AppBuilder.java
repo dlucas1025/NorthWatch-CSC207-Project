@@ -41,15 +41,20 @@ import interface_adapter.nearby_fires.NearbyFiresState;
 import interface_adapter.save_community.SaveCommunityController;
 import interface_adapter.save_community.SaveCommunityPresenter;
 import interface_adapter.save_community.SaveCommunityState;
+import interface_adapter.sign_in.SignInController;
+import interface_adapter.sign_in.SignInPresenter;
+import interface_adapter.sign_in.SignInState;
 import use_case.compare_imagery.CompareImageryInteractor;
 import use_case.flood_risk.FloodRiskInteractor;
 import use_case.nearby_fires.NearbyFiresInteractor;
 import use_case.save_community.SaveCommunityInteractor;
 import use_case.save_community.WatchlistDataAccessInterface;
 import use_case.shared.CommunityProvider;
+import use_case.sign_in.SignInInteractor;
 import view.FireMapView;
 import view.FloodRiskView;
 import view.ImageCompareView;
+import view.SignInDialog;
 import view.WatchlistView;
 
 /**
@@ -65,14 +70,12 @@ public class AppBuilder {
     private static final int WIDTH = 1100;
     private static final int HEIGHT = 750;
     private static final Path DATA_FOLDER = Path.of(System.getProperty("user.home"), ".northwatch");
-    /** The signed-in user. TODO Shreyas: replace with real sign-in. */
-    private static final String USER = "demo-user";
 
     private final JTabbedPane tabs = new JTabbedPane();
 
     /**
      * Where stories 2-4 get communities from. Once Shreyas's watchlist works, switch this to
-     * {@code new WatchlistCommunityProvider(watchlistStore, USER)} (Dependency Inversion: one line).
+     * {@code new WatchlistCommunityProvider(watchlistStore, signedInUser)} (Dependency Inversion: one line).
      */
     private final CommunityProvider communityProvider = new DemoCommunityProvider();
 
@@ -81,7 +84,10 @@ public class AppBuilder {
     // ------------------------------------------------------------------
 
     private final ViewModel<SaveCommunityState> watchlistViewModel = new ViewModel<>("watchlist");
+    private final ViewModel<SignInState> signInViewModel = new ViewModel<>("sign in");
     private WatchlistView watchlistView;
+    /** The watchlist's owner, chosen on the sign-in screen in {@link #addWatchlistUseCase()}. */
+    private String signedInUser;
 
     /**
      * Adds the watchlist tab.
@@ -96,17 +102,28 @@ public class AppBuilder {
     }
 
     /**
-     * Wires the save-community use case.
+     * Shows the sign-in window, then wires the save-community use case for the signed-in user.
+     *
+     * <p>The cloud store is one object behind two interfaces: the sign-in use case sees it as
+     * accounts, the watchlist use case as a watchlist store (Interface Segregation).</p>
      *
      * @return this builder
      */
     public AppBuilder addWatchlistUseCase() {
+        final CloudWatchlistDataAccessObject cloud =
+                new CloudWatchlistDataAccessObject(ApiConfig.get("userdata.base.url").orElse(""));
+
+        signInViewModel.setState(new SignInState());
+        final SignInInteractor signIn = new SignInInteractor(cloud,
+                new SignInPresenter(signInViewModel, watchlistViewModel));
+        signedInUser = new SignInDialog(signInViewModel, new SignInController(signIn),
+                ApiConfig.get("userdata.username").orElse("")).showAndWait();
+
         final WatchlistDataAccessInterface watchlistStore = new FallbackWatchlistDataAccessObject(
-                new CloudWatchlistDataAccessObject(ApiConfig.get("userdata.base.url").orElse("")),
-                new FileWatchlistDataAccessObject(DATA_FOLDER.resolve("watchlist.json")));
+                cloud, new FileWatchlistDataAccessObject(DATA_FOLDER.resolve("watchlist.json")));
         final SaveCommunityInteractor interactor = new SaveCommunityInteractor(
                 new GeocodingDataAccessObject(), watchlistStore, new SaveCommunityPresenter(watchlistViewModel));
-        final SaveCommunityController controller = new SaveCommunityController(interactor, USER);
+        final SaveCommunityController controller = new SaveCommunityController(interactor, signedInUser);
         watchlistView.setController(controller);
         controller.load();
         return this;
