@@ -45,12 +45,10 @@ public class SignInInteractor implements SignInInputBoundary {
         try {
             if (input.action() == SignInInputData.Action.CREATE_ACCOUNT) {
                 createAccount(username, password);
-            }
-            else {
+            } else {
                 signIn(username, password);
             }
-        }
-        catch (DataUnavailableException ex) {
+        } catch (DataUnavailableException ex) {
             presenter.prepareFailView("Cannot reach the sign-in server (" + ex.getMessage()
                     + "). Try again, or continue offline.");
         }

@@ -176,11 +176,9 @@ public class CloudWatchlistDataAccessObject implements WatchlistDataAccessInterf
         try {
             final HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             return parseReply(response.statusCode(), response.body());
-        }
-        catch (IOException | IllegalArgumentException ex) {
+        } catch (IOException | IllegalArgumentException ex) {
             throw new DataUnavailableException("cannot reach the cloud server", ex);
-        }
-        catch (InterruptedException ex) {
+        } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             throw new DataUnavailableException("cloud request was interrupted", ex);
         }
@@ -199,14 +197,12 @@ public class CloudWatchlistDataAccessObject implements WatchlistDataAccessInterf
         final JSONObject root;
         try {
             root = new JSONObject(body);
-        }
-        catch (JSONException ex) {
+        } catch (JSONException ex) {
             throw new DataUnavailableException("cloud server sent an unexpected reply (HTTP " + httpStatus + ")", ex);
         }
         if (httpStatus != SUCCESS) {
             root.put(STATUS_CODE, httpStatus);
-        }
-        else if (!root.has(STATUS_CODE)) {
+        } else if (!root.has(STATUS_CODE)) {
             root.put(STATUS_CODE, SUCCESS);
         }
         return root;
@@ -265,8 +261,7 @@ public class CloudWatchlistDataAccessObject implements WatchlistDataAccessInterf
         }
         try {
             return WatchlistJsonMapper.fromJson(owner, saved);
-        }
-        catch (JSONException | IllegalArgumentException ex) {
+        } catch (JSONException | IllegalArgumentException ex) {
             throw new DataUnavailableException("the watchlist saved in the cloud is damaged", ex);
         }
     }
