@@ -20,6 +20,7 @@ public class SaveCommunityState {
     private List<String> watchlistLabels = new ArrayList<>();
     private String message = "";
     private String error = "";
+    private String account = "";
 
     public List<Community> getSearchResults() {
         return searchResults;
@@ -67,5 +68,18 @@ public class SaveCommunityState {
 
     public void setError(String error) {
         this.error = error;
+    }
+
+    /**
+     * Who is signed in and whether the watchlist syncs, written by the sign-in presenter.
+     *
+     * @return e.g. "Signed in as shreyas · synced to the cloud"
+     */
+    public String getAccount() {
+        return account;
+    }
+
+    public void setAccount(String account) {
+        this.account = account;
     }
 }

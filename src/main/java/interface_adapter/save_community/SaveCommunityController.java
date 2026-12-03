@@ -16,7 +16,7 @@ public class SaveCommunityController {
      * Creates the controller.
      *
      * @param interactor the use case
-     * @param owner      the signed-in user (TODO Shreyas: real sign-in)
+     * @param owner      the user chosen on the sign-in screen
      */
     public SaveCommunityController(SaveCommunityInputBoundary interactor, String owner) {
         this.interactor = interactor;
