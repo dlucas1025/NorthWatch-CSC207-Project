@@ -88,19 +88,19 @@ Steps 1–3 depend only on the shared contract, so all four members can start th
 
 | Layer | Class | Notes |
 |---|---|---|
-| Entity | [x] `entity.Watchlist` | `add` (no duplicates), `remove`, `rename`, `find` |
+| Entity | [ ] `entity.Watchlist` | `add` (no duplicates), `remove`, `rename`, `find` |
 | Use case | [x] `SaveCommunityInputBoundary`, `SaveCommunityInputData`, `SaveCommunityOutputBoundary`, `SaveCommunityOutputData` | load, search, save, remove, rename |
-| | [x] `SaveCommunityInteractor` | |
+| | [ ] `SaveCommunityInteractor` | |
 | | [x] `PlaceSearchDataAccessInterface`, `WatchlistDataAccessInterface` | Interface Segregation |
-| Adapter | [x] `SaveCommunityController`, `SaveCommunityState` · [x] `SaveCommunityPresenter` (labels) | |
-| Data access | [x] `GeocodingDataAccessObject` | place search, Canada only |
-| | [x] `FileWatchlistDataAccessObject` | `~/.northwatch/watchlist.json` |
-| | [x] `CloudWatchlistDataAccessObject` | course user-data API |
-| | [x] `FallbackWatchlistDataAccessObject` | Decorator: cloud first, file when offline |
+| Adapter | [x] `SaveCommunityController`, `SaveCommunityState` · [ ] `SaveCommunityPresenter` (labels) | |
+| Data access | [ ] `GeocodingDataAccessObject` | place search, Canada only |
+| | [ ] `FileWatchlistDataAccessObject` | `~/.northwatch/watchlist.json` |
+| | [ ] `CloudWatchlistDataAccessObject` | course user-data API |
+| | [ ] `FallbackWatchlistDataAccessObject` | Decorator: cloud first, file when offline |
 | | [x] `WatchlistCommunityProvider` | lets stories 2–4 read the watchlist |
-| View | [x] `view.WatchlistView` | rename, "name, province" display, SwingWorker |
-| Tests | [x] `SaveCommunityInteractorTest`, `WatchlistTest` | |
-| Integration | [x] switch `AppBuilder.communityProvider` to `WatchlistCommunityProvider`; real sign-in | drop-downs in stories 2–4 follow the watchlist |
+| View | [ ] `view.WatchlistView` | rename, "name, province" display, SwingWorker |
+| Tests | [ ] `SaveCommunityInteractorTest`, `WatchlistTest` | |
+| Integration | [ ] switch `AppBuilder.communityProvider` to `WatchlistCommunityProvider`; real sign-in | |
 
 Design to present: Dependency Inversion (file vs cloud store), Decorator (offline fallback), Interface Segregation.
 

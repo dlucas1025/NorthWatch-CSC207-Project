@@ -39,7 +39,8 @@ public class SaveCommunityInteractor implements SaveCommunityInputBoundary {
     public void load(String owner) {
         try {
             showWatchlist(watchlistStore.load(owner), null);
-        } catch (DataUnavailableException ex) {
+        }
+        catch (DataUnavailableException ex) {
             presenter.prepareFailView("Could not load your watchlist: " + ex.getMessage());
         }
     }
@@ -56,11 +57,13 @@ public class SaveCommunityInteractor implements SaveCommunityInputBoundary {
             final String message;
             if (results.isEmpty()) {
                 message = "No places found for \"" + query + "\".";
-            } else {
+            }
+            else {
                 message = null;
             }
             presenter.prepareSearchResults(new SaveCommunityOutputData(List.copyOf(results), List.of(), message));
-        } catch (DataUnavailableException ex) {
+        }
+        catch (DataUnavailableException ex) {
             // The saved watchlist is untouched, so the user can keep working with it.
             presenter.prepareFailView("Search is unavailable right now: " + ex.getMessage());
         }
@@ -81,7 +84,8 @@ public class SaveCommunityInteractor implements SaveCommunityInputBoundary {
             }
             watchlistStore.save(watchlist);
             showWatchlist(watchlist, "Saved " + place.name() + ".");
-        } catch (DataUnavailableException ex) {
+        }
+        catch (DataUnavailableException ex) {
             presenter.prepareFailView("Could not save: " + ex.getMessage());
         }
     }
@@ -98,7 +102,8 @@ public class SaveCommunityInteractor implements SaveCommunityInputBoundary {
             watchlist.remove(input.communityId());
             watchlistStore.save(watchlist);
             showWatchlist(watchlist, "Removed " + existing.get().name() + ".");
-        } catch (DataUnavailableException ex) {
+        }
+        catch (DataUnavailableException ex) {
             presenter.prepareFailView("Could not remove: " + ex.getMessage());
         }
     }
@@ -118,7 +123,8 @@ public class SaveCommunityInteractor implements SaveCommunityInputBoundary {
             }
             watchlistStore.save(watchlist);
             showWatchlist(watchlist, "Renamed to " + newName + ".");
-        } catch (DataUnavailableException ex) {
+        }
+        catch (DataUnavailableException ex) {
             presenter.prepareFailView("Could not rename: " + ex.getMessage());
         }
     }
