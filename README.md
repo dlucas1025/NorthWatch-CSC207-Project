@@ -50,7 +50,8 @@ be working on.
 
 **Main flow**
 
-1. The user opens the app, and the system shows their saved watchlist.
+1. The user opens the app and signs in (or creates an account), and the system shows their saved
+   watchlist.
 2. The user types a community name and searches.
 3. The system lists the matching Canadian places with their province.
 4. The user picks the right place and saves it.
@@ -58,6 +59,9 @@ be working on.
 
 **Alternative flows**
 
+- Wrong password or taken username: the system says so and stays on the sign-in window.
+- Continue offline (or close the sign-in window): the system skips the server and keeps the watchlist
+  on this computer only.
 - Blank search: the system asks the user to type a community name.
 - No matches: the system says that no places were found.
 - Already saved: the system says so and adds no duplicate.
@@ -163,7 +167,7 @@ org.json or `data_access`.
 | API | What NorthWatch uses it for | Story | Key | Test call | In our code |
 |---|---|---|---|---|---|
 | [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) | Search Canadian places by name | 1 | None | Yes | Yes (`GeocodingDataAccessObject`) |
-| [Course user-data API](https://github.com/CSC207-2026F-UofT/ca-login/blob/db-user/src/main/java/data_access/DBUserDataAccessObject.java) | Store each user's watchlist online so it follows them | 1 | None | Server responds | Not yet |
+| [Course user-data API](https://github.com/CSC207-2026F-UofT/ca-login/blob/db-user/src/main/java/data_access/DBUserDataAccessObject.java) | Sign-in accounts; store each user's watchlist online so it follows them | 1 | None | Server responds | Yes (`CloudWatchlistDataAccessObject`) |
 | [Open-Meteo Flood API](https://open-meteo.com/en/docs/flood-api) | 7-day river-flow forecast; daily flow since 1984 for "usual for this time of year" | 2 | None | Yes | Not yet |
 | [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | Rain, snow and temperature for the past 30 days and next 7; wind direction | 2, 3 | None | Yes | Not yet |
 | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) | The same weather for past "as of" dates | 2, 3 | None | Yes | Not yet |
@@ -183,8 +187,10 @@ Even though the keys are public....
 2. Use **JDK 17 or later**. IntelliJ: File -> Project Structure -> SDK. Terminal or VS Code: `mvn -v` must
    report Java 17 or later.
 3. Copy `config.example.properties` to `config.properties` and add any API keys you need.
-   `config.properties` is ignored by Git — never commit keys.
-4. Run `app.Main`. You should see four tabs. Tabs whose story is not finished yet show a
+   `config.properties` is ignored by Git — never commit keys or passwords.
+4. Run `app.Main`. A sign-in window opens first: sign in, create an account on the course user-data
+   server (`userdata.base.url`), or click **Continue offline** to skip it. Then you should see four tabs.
+   Tabs whose story is not finished yet show a
    "not implemented yet" message.
 5. Run the tests: right-click `src/test/java` -> Run All Tests, or `mvn verify`
    (which also produces the coverage report in `target/site/jacoco/` and Checkstyle warnings).
