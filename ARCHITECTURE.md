@@ -100,7 +100,7 @@ Steps 1–3 depend only on the shared contract, so all four members can start th
 | | [x] `WatchlistCommunityProvider` | lets stories 2–4 read the watchlist |
 | View | [x] `view.WatchlistView` | rename, "name, province" display, SwingWorker |
 | Tests | [x] `SaveCommunityInteractorTest`, `WatchlistTest` | |
-| Integration | [ ] switch `AppBuilder.communityProvider` to `WatchlistCommunityProvider`; real sign-in | |
+| Integration | [x] switch `AppBuilder.communityProvider` to `WatchlistCommunityProvider`; real sign-in | drop-downs in stories 2–4 follow the watchlist |
 
 Design to present: Dependency Inversion (file vs cloud store), Decorator (offline fallback), Interface Segregation.
 
