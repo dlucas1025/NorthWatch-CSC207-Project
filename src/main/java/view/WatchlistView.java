@@ -109,6 +109,17 @@ public class WatchlistView extends JPanel implements PropertyChangeListener {
         renameButton.addActionListener(event -> renameSelected());
         removeButton.addActionListener(event -> removeSelected());
 
+        // Names let the end-to-end test find components without a window.
+        searchField.setName("searchField");
+        searchButton.setName("searchButton");
+        resultsList.setName("resultsList");
+        saveButton.setName("saveButton");
+        watchlistList.setName("watchlistList");
+        renameButton.setName("renameButton");
+        removeButton.setName("removeButton");
+        messageLabel.setName("messageLabel");
+        accountLabel.setName("accountLabel");
+
         viewModel.addPropertyChangeListener(this);
     }
 
