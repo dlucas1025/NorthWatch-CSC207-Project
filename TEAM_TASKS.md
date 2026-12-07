@@ -86,12 +86,13 @@ Package names: `flood_risk`
 | Use case | `RiverDataAccessInterface` | interface | Flow forecast, history, nearest gauge, readings | Done | — |
 | Use case | `FloodWeatherDataAccessInterface` | interface | `getWeather(...)` | Done | — |
 | Adapter | `interface_adapter/flood_risk/FloodRiskController` | class | Assess button → interactor | Done | — |
-| Adapter | `FloodRiskPresenter` | class | Output → State | TODO | Overall level, daily labels, reasons, chart data, no-gauge note |
+| Adapter | `FloodRiskPresenter` | class | Output → State | Done | — |
 | Adapter | `FloodRiskState` | class | What the screen shows | Done | — |
 | Data access | `data_access/HydrologyDataAccessObject` | class | River flow + gauges | TODO | 4 methods; cache flow history to disk |
 | Data access | `FloodWeatherDataAccessObject` | class | Rain, snow, temperature | TODO | Forecast for today, historical for past dates |
 | View | `view/FloodRiskView` | JPanel | Rating, reasons, chart | Partial | Date picker, JFreeChart, `SwingWorker` |
 | Test | `src/test/.../FloodRiskInteractorTest` | test | 13 tests with fake river and weather data | Done | — |
+| Test | `src/test/.../FloodRiskPresenterTest`, `FloodRiskChainTest` | test | 12 presenter tests; 3 controller-to-screen tests | Done | — |
 | Test | `src/test/java/entity/risk/FloodRiskModelTest` | test | — | Done | Plus one test class per rule |
 | Test | parsing tests for both data access classes | test | — | New | Saved sample responses |
 

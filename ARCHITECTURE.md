@@ -114,11 +114,11 @@ Design to present: Dependency Inversion (file vs cloud store), Decorator (offlin
 | Use case | [x] `FloodRiskInputBoundary`, `FloodRiskInputData`, `FloodRiskOutputBoundary`, `FloodRiskOutputData` | |
 | | [x] `FloodRiskInteractor` | 7 daily ratings; "Cannot assess" if data missing |
 | | [x] `RiverDataAccessInterface`, `FloodWeatherDataAccessInterface` | |
-| Adapter | [x] `FloodRiskController`, `FloodRiskState` · [ ] `FloodRiskPresenter` | |
+| Adapter | [x] `FloodRiskController`, `FloodRiskState` · [x] `FloodRiskPresenter` | a fresh state each time, so an error never leaves an old rating |
 | Data access | [ ] `HydrologyDataAccessObject` | flow forecast + history (cached), gauges |
 | | [ ] `FloodWeatherDataAccessObject` | forecast and historical weather |
 | View | [ ] `view.FloodRiskView` | date picker, JFreeChart, SwingWorker |
-| Tests | [x] `FloodRiskModelTest` · [x] `FloodRiskInteractorTest` | one test class per rule; fake river and weather data |
+| Tests | [x] `FloodRiskModelTest` · [x] `FloodRiskInteractorTest` · [x] `FloodRiskPresenterTest` · [x] `FloodRiskChainTest` | one test class per rule; fake river and weather data; controller-to-screen chain |
 
 Design to present: Strategy + Open/Closed (`RiskModel`).
 
