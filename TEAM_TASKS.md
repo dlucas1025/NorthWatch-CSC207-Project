@@ -143,21 +143,21 @@ Package names: `compare_imagery`
 | Entity | `entity/ImageType` | enum | Natural colour, false colour, flood map | Done | — |
 | Entity | `entity/SatelliteImage` | class | Picture as raw pixels (no Swing) | Done | `affectedFraction`, `unusableFraction` |
 | Entity | `entity/risk/LandClassifier` | interface | **Strategy**: is a pixel affected / unusable? | Done | — |
-| Entity | `entity/risk/WaterClassifier` | class | Finds flood water | TODO | Match flood-map legend colours |
-| Entity | `entity/risk/BurnScarClassifier` | class | Finds burned land | TODO | Red-brown in false colour; clouds unusable |
+| Entity | `entity/risk/WaterClassifier` | class | Finds flood water | Done | Match flood-map legend colours |
+| Entity | `entity/risk/BurnScarClassifier` | class | Finds burned land | Done | Red-brown in false colour; clouds unusable |
 | Use case | `use_case/compare_imagery/CompareImageryInputData` | record | Community, hazard, two dates | Done | — |
 | Use case | `CompareImageryInputBoundary` | interface | `execute(input)` | Done | — |
-| Use case | `CompareImageryInteractor` | class | The story's logic | TODO | Fetch both pictures, fractions, cloud check |
+| Use case | `CompareImageryInteractor` | class | The story's logic | Done | Fetch both pictures, fractions, cloud check |
 | Use case | `CompareImageryOutputData` | record | Pictures, fractions, reliability | Done | — |
 | Use case | `CompareImageryOutputBoundary` | interface | Success / fail views | Done | — |
 | Use case | `CompareImageryDataAccessInterface` | interface | `getImage(area, type, date, w, h)` | Done | — |
 | Adapter | `interface_adapter/compare_imagery/CompareImageryController` | class | Compare button → interactor | Done | — |
-| Adapter | `CompareImageryPresenter` | class | Output → State | TODO | Pixels, captions ("14% water"), change summary |
+| Adapter | `CompareImageryPresenter` | class | Output → State | Done | Pixels, captions ("14% water"), change summary |
 | Adapter | `CompareImageryState` | class | What the screen shows | Done | — |
-| Data access | `data_access/GibsImageryDataAccessObject` | class | NASA GIBS pictures | TODO | Request PNG, decode with ImageIO, build `SatelliteImage` |
+| Data access | `data_access/GibsImageryDataAccessObject` | class | NASA GIBS pictures | Done | Request PNG, decode with ImageIO, build `SatelliteImage` |
 | Data access | `CachingImageryDataAccessObject` | class | **Decorator**: disk cache | Partial | Load from `~/.northwatch/cache/images/` or fetch + save |
 | View | `view/ImageCompareView` | JPanel | Two pictures side by side | Partial | Pixels → pictures, date validation, `SwingWorker` |
-| Test | `src/test/.../CompareImageryInteractorTest` | test | 3 disabled placeholders | TODO | Fake with tiny pixel arrays; enable tests |
+| Test | `src/test/.../CompareImageryInteractorTest` | test | 3 disabled placeholders | Done | Fake with tiny pixel arrays; enable tests |
 | Test | classifier tests in `src/test/java/entity/risk/` | test | — | New | Known colours → affected / unusable |
 | Test | imagery contract test | test | — | New | GIBS, cache and fake behave the same (Liskov) |
 
