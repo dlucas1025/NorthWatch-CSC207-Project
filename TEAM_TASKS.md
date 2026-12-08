@@ -155,11 +155,11 @@ Package names: `compare_imagery`
 | Adapter | `CompareImageryPresenter` | class | Output → State | Done | Pixels, captions ("14% water"), change summary |
 | Adapter | `CompareImageryState` | class | What the screen shows | Done | — |
 | Data access | `data_access/GibsImageryDataAccessObject` | class | NASA GIBS pictures | Done | Request PNG, decode with ImageIO, build `SatelliteImage` |
-| Data access | `CachingImageryDataAccessObject` | class | **Decorator**: disk cache | Partial | Load from `~/.northwatch/cache/images/` or fetch + save |
-| View | `view/ImageCompareView` | JPanel | Two pictures side by side | Partial | Pixels → pictures, date validation, `SwingWorker` |
+| Data access | `CachingImageryDataAccessObject` | class | **Decorator**: disk cache | Done | Load from `~/.northwatch/cache/images/` or fetch + save |
+| View | `view/ImageCompareView` | JPanel | Two pictures side by side | Done | Pixels → pictures, date validation, `SwingWorker` |
 | Test | `src/test/.../CompareImageryInteractorTest` | test | 3 disabled placeholders | Done | Fake with tiny pixel arrays; enable tests |
-| Test | classifier tests in `src/test/java/entity/risk/` | test | — | New | Known colours → affected / unusable |
-| Test | imagery contract test | test | — | New | GIBS, cache and fake behave the same (Liskov) |
+| Test | classifier tests in `src/test/java/entity/risk/` | test | — | Done | Known colours → affected / unusable |
+| Test | imagery contract test | test | — | Done | GIBS, cache and fake behave the same (Liskov) |
 
 **Design to present:** Decorator (cache), Strategy (water vs burn classifier), Liskov (contract test).
 
