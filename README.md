@@ -46,8 +46,6 @@ be working on.
 
 ### UC1 Manage the watchlist (lead: Shreyas)
 
-**(PLEASE EDIT AS WE GO ALONG)**
-
 **Main flow**
 
 1. The user opens the app and signs in (or creates an account), and the system shows their saved
@@ -90,8 +88,6 @@ be working on.
 
 ### UC3 Check nearby wildfires (lead: Hamza)
 
-**(PLEASE EDIT AS WE GO ALONG)**
-
 **Main flow**
 
 1. The user picks a saved community, a search radius (default 100 km), a period of 1 to 5 days
@@ -108,8 +104,6 @@ be working on.
 - The user changes the radius or period: the system repeats from step 2.
 
 ### UC4 Compare satellite pictures (lead: Youssef)
-
-**(PLEASE EDIT AS WE GO ALONG)**
 
 **Main flow**
 
@@ -149,8 +143,6 @@ org.json or `data_access`.
 | `SatelliteImage` | type, date, area, width, height, pixels | `affectedFraction`, `unusableFraction` | 4 |
 
 **Risk rules (`entity.risk`)**
-
-**(PLEASE EDIT AS WE GO ALONG)**
 
 | Type | What it is | Story |
 |---|---|---|
