@@ -7,9 +7,11 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.json.JSONArray;
@@ -114,10 +116,12 @@ public class GeocodingDataAccessObject implements PlaceSearchDataAccessInterface
                     continue;
                 }
                 final String provinceName = item.optString("admin1", "");
+                final String name = item.getString("name");
+                final String province = PROVINCE_CODES.getOrDefault(provinceName, provinceName);
                 places.add(new Community(
-                        "geo-" + item.getLong("id"),
-                        item.getString("name"),
-                        PROVINCE_CODES.getOrDefault(provinceName, provinceName),
+                        readableId(name, province, item.getLong("id")),
+                        name,
+                        province,
                         item.getDouble("latitude"),
                         item.getDouble("longitude")));
             }
@@ -125,5 +129,28 @@ public class GeocodingDataAccessObject implements PlaceSearchDataAccessInterface
         } catch (JSONException | IllegalArgumentException ex) {
             throw new DataUnavailableException("place search sent an unexpected response", ex);
         }
+    }
+
+    /**
+     * Builds an id people can recognize in a drop-down, such as {@code thompson-mb-6165406}.
+     * The service's number at the end keeps places with the same name and province apart.
+     *
+     * @param name the place name
+     * @param province the province code, or a name if it has no code
+     * @param serviceId the geocoding service's id for the place
+     * @return the id
+     */
+    static String readableId(String name, String province, long serviceId) {
+        final StringBuilder id = new StringBuilder(slug(name));
+        final String provincePart = slug(province);
+        if (!provincePart.isEmpty()) {
+            id.append('-').append(provincePart);
+        }
+        return id.append('-').append(serviceId).toString();
+    }
+
+    private static String slug(String text) {
+        final String plain = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return plain.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("(^-+)|(-+$)", "");
     }
 }

@@ -7,6 +7,7 @@ import java.util.Map;
 
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
+import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 
 import data_access.ApiConfig;
@@ -21,6 +22,7 @@ import data_access.FloodWeatherDataAccessObject;
 import data_access.GeocodingDataAccessObject;
 import data_access.GibsImageryDataAccessObject;
 import data_access.HydrologyDataAccessObject;
+import data_access.WatchlistCommunityProvider;
 import data_access.WindDataAccessObject;
 import entity.Community;
 import entity.Hazard;
@@ -73,11 +75,17 @@ public class AppBuilder {
 
     private final JTabbedPane tabs = new JTabbedPane();
 
+    /** The demo places (Peguis First Nation, Jasper), offered after the watchlist's own communities. */
+    private final CommunityProvider demoCommunities = new DemoCommunityProvider();
+
     /**
-     * Where stories 2-4 get communities from. Once Shreyas's watchlist works, switch this to
-     * {@code new WatchlistCommunityProvider(watchlistStore, signedInUser)} (Dependency Inversion: one line).
+     * Where stories 2-4 get communities from: the signed-in user's watchlist, then the demo places.
+     * Set in {@link #addWatchlistUseCase()} (Dependency Inversion: the interactors only see the interface).
      */
-    private final CommunityProvider communityProvider = new DemoCommunityProvider();
+    private CommunityProvider communityProvider = demoCommunities;
+
+    /** The ids last shown in the drop-downs, so they are refreshed only when the watchlist changes. */
+    private List<String> shownCommunityIds = List.of();
 
     // ------------------------------------------------------------------
     // Story 1: Watchlist (Shreyas)
@@ -126,6 +134,9 @@ public class AppBuilder {
                 new GeocodingDataAccessObject(), watchlistStore, new SaveCommunityPresenter(watchlistViewModel));
         final SaveCommunityController controller = new SaveCommunityController(interactor, signedInUser);
         watchlistView.setController(controller);
+
+        communityProvider = new WatchlistCommunityProvider(watchlistStore, signedInUser, demoCommunities);
+        watchlistViewModel.addPropertyChangeListener(event -> refreshCommunityChoices());
         controller.load();
         return this;
     }
@@ -250,12 +261,43 @@ public class AppBuilder {
     }
 
     /**
-     * Community ids for the drop-downs in stories 2-4.
-     * TODO integration: refresh the drop-downs when the watchlist changes.
+     * What the drop-downs in stories 2-4 show: each community's name as saved (including a rename) and
+     * its province, the watchlist first, then the demo places. The community provider finds a community
+     * by this label. Read from the view model, so it never calls the server.
      *
-     * @return the ids, in display order
+     * @return the labels, in display order
      */
     private List<String> communityIds() {
-        return communityProvider.getCommunities().stream().map(Community::id).toList();
+        final SaveCommunityState state = watchlistViewModel.getState();
+        final List<Community> saved;
+        if (state == null) {
+            saved = List.of();
+        } else {
+            saved = state.getWatchlist();
+        }
+        return WatchlistCommunityProvider.labels(
+                WatchlistCommunityProvider.merge(saved, demoCommunities.getCommunities()));
+    }
+
+    /**
+     * Shows the current watchlist in the drop-downs of stories 2-4 after a save, remove or rename.
+     */
+    private void refreshCommunityChoices() {
+        final List<String> ids = communityIds();
+        if (ids.equals(shownCommunityIds)) {
+            return;
+        }
+        shownCommunityIds = ids;
+        SwingUtilities.invokeLater(() -> {
+            if (floodRiskView != null) {
+                floodRiskView.setCommunityChoices(ids);
+            }
+            if (fireMapView != null) {
+                fireMapView.setCommunityChoices(ids);
+            }
+            if (imageCompareView != null) {
+                imageCompareView.setCommunityChoices(ids);
+            }
+        });
     }
 }
