@@ -54,8 +54,15 @@ class GeocodingDataAccessObjectTest {
     @Test
     void parseGivesEachPlaceAStableUniqueId() throws IOException {
         final List<Community> places = GeocodingDataAccessObject.parse(resource("peguis.json"));
-        assertEquals("geo-6100832", places.get(0).id());
+        assertEquals("peguis-mb-6100832", places.get(0).id());
         assertTrue(!places.get(0).id().equals(places.get(1).id()));
+    }
+
+    @Test
+    void readableIdDropsAccentsAndSpaces() {
+        assertEquals("trois-rivieres-qc-6169141",
+                GeocodingDataAccessObject.readableId("Trois-Rivières", "QC", 6169141));
+        assertEquals("jasper-ab-5985297", GeocodingDataAccessObject.readableId("Jasper", "AB", 5985297));
     }
 
     @Test
