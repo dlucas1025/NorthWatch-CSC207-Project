@@ -141,7 +141,7 @@ Package names: `compare_imagery`
 | Layer | Class | Kind | What it does | Status | Your job |
 |---|---|---|---|---|---|
 | Entity | `entity/ImageType` | enum | Natural colour, false colour, flood map | Done | — |
-| Entity | `entity/SatelliteImage` | class | Picture as raw pixels (no Swing) | Partial | `affectedFraction`, `unusableFraction` |
+| Entity | `entity/SatelliteImage` | class | Picture as raw pixels (no Swing) | Done | `affectedFraction`, `unusableFraction` |
 | Entity | `entity/risk/LandClassifier` | interface | **Strategy**: is a pixel affected / unusable? | Done | — |
 | Entity | `entity/risk/WaterClassifier` | class | Finds flood water | TODO | Match flood-map legend colours |
 | Entity | `entity/risk/BurnScarClassifier` | class | Finds burned land | TODO | Red-brown in false colour; clouds unusable |
