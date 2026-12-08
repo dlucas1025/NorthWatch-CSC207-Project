@@ -38,26 +38,26 @@ Package names: `save_community`
 
 | Layer | Class | Kind | What it does | Status | Your job |
 |---|---|---|---|---|---|
-| Entity | `entity/Watchlist` | class | A user's saved communities | TODO | `add` (reject duplicates), `remove`, `rename`, `find` |
+| Entity | `entity/Watchlist` | class | A user's saved communities | Done | `add` (reject duplicates), `remove`, `rename`, `find` |
 | Use case | `use_case/save_community/SaveCommunityInputData` | record | What the user asked: search / save / remove / rename | Done | — |
 | Use case | `SaveCommunityInputBoundary` | interface | `load`, `search`, `save`, `remove`, `rename` | Done | — |
-| Use case | `SaveCommunityInteractor` | class | The story's logic | TODO | All five methods; catch `DataUnavailableException` → `prepareFailView` |
+| Use case | `SaveCommunityInteractor` | class | The story's logic | Done | All five methods; catch `DataUnavailableException` → `prepareFailView` |
 | Use case | `SaveCommunityOutputData` | record | Search results, watchlist, message | Done | — |
 | Use case | `SaveCommunityOutputBoundary` | interface | Search results / watchlist / fail views | Done | — |
 | Use case | `PlaceSearchDataAccessInterface` | interface | `searchPlaces(query)` | Done | — |
 | Use case | `WatchlistDataAccessInterface` | interface | `load(owner)`, `save(watchlist)` | Done | — |
 | Adapter | `interface_adapter/save_community/SaveCommunityController` | class | Button clicks → interactor | Done | Later: real sign-in instead of `demo-user` |
-| Adapter | `SaveCommunityPresenter` | class | Output → State | Partial | Format "name, province" labels if needed |
+| Adapter | `SaveCommunityPresenter` | class | Output → State | Done | Format "name, province" labels if needed |
 | Adapter | `SaveCommunityState` | class | What the screen shows | Done | — |
-| Data access | `data_access/GeocodingDataAccessObject` | class | Place search API (Canada only) | TODO | HTTP call + JSON parsing → `List<Community>` |
-| Data access | `FileWatchlistDataAccessObject` | class | `~/.northwatch/watchlist.json` | TODO | Read/write JSON; empty watchlist if no file |
-| Data access | `CloudWatchlistDataAccessObject` | class | Course user-data API | TODO | Load/save the watchlist in the user's cloud info |
-| Data access | `FallbackWatchlistDataAccessObject` | class | **Decorator**: cloud first, file when offline | Partial | Try primary, fall back to backup, sync later |
+| Data access | `data_access/GeocodingDataAccessObject` | class | Place search API (Canada only) | Done | HTTP call + JSON parsing → `List<Community>` |
+| Data access | `FileWatchlistDataAccessObject` | class | `~/.northwatch/watchlist.json` | Done | Read/write JSON; empty watchlist if no file |
+| Data access | `CloudWatchlistDataAccessObject` | class | Course user-data API | Done | Load/save the watchlist in the user's cloud info |
+| Data access | `FallbackWatchlistDataAccessObject` | class | **Decorator**: cloud first, file when offline | Done | Try primary, fall back to backup, sync later |
 | Data access | `WatchlistCommunityProvider` | class | Lets stories 2–4 read the watchlist | Done | — |
-| View | `view/WatchlistView` | JPanel | Search box, results, watchlist | Partial | Rename button, "name, province" renderer, `SwingWorker` |
-| Test | `src/test/.../SaveCommunityInteractorTest` | test | 3 disabled placeholders | TODO | Write fakes; enable tests |
-| Test | `src/test/java/entity/WatchlistTest` | test | — | New | Duplicates, remove, rename |
-| Test | `src/test/java/data_access/GeocodingDataAccessObjectTest` | test | — | New | Parse a saved sample response from `src/test/resources` |
+| View | `view/WatchlistView` | JPanel | Search box, results, watchlist | Done | Rename button, "name, province" renderer, `SwingWorker` |
+| Test | `src/test/.../SaveCommunityInteractorTest` | test | Interactor tests with in-memory fakes | Done | Write fakes; enable tests |
+| Test | `src/test/java/entity/WatchlistTest` | test | — | Done | Duplicates, remove, rename |
+| Test | `src/test/java/data_access/GeocodingDataAccessObjectTest` | test | — | Done | Parse a saved sample response from `src/test/resources` |
 
 **Integration (last week):** in `AppBuilder`, switch `communityProvider` to `WatchlistCommunityProvider`.
 **Design to present:** Dependency Inversion (file vs cloud store), Decorator (fallback), Interface Segregation.
